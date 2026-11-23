@@ -20,7 +20,7 @@ type Alumno struct {
 	Promedio  float64 `json:"promedio"`
 }
 
-const dirConstancias = "constancias"
+const dirConstancias = "./constancias"
 
 func matriculaSospechosa(m string) bool {
 	for _, prohibido := range []string{"'", ";", "--", "<", ">"} {

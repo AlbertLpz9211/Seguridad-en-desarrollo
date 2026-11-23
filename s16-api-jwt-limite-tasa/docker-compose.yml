@@ -1,0 +1,32 @@
+# ============================================================================
+#  docker-compose.yml  ·  El "director de orquesta" del laboratorio S16
+#  Seguridad en Desarrollo de Software (DSING007) — Universidad Nueva Galicia
+# ----------------------------------------------------------------------------
+#  En YAML, todo lo que empieza con # es un COMENTARIO. La SANGRIA (los espacios
+#  al inicio de cada linea) define la jerarquia: son espacios, NUNCA tabuladores.
+#
+#  Compose enciende contenedores y los configura. Aqui hay UN solo servicio:
+#  'api' (nuestro programa). No hay base de datos: usuarios y calificaciones
+#  viven en memoria, porque la leccion de hoy es la AUTENTICACION.
+#
+#  SEGURIDAD: el puerto se publica SOLO en 127.0.0.1 (tu maquina). El
+#  laboratorio nunca es alcanzable desde la red del aula. Uso academico.
+# ============================================================================
+services:
+  # ---- Servicio unico: nuestra API en Go -----------------------------------
+  api:
+    build: ./api                       # construye la imagen usando api/Dockerfile
+    environment:                       # variables que el programa lee al arrancar
+      # Elige la personalidad del programa. "${MODO:-inseguro}" significa:
+      # "usa la variable MODO del sistema; si no existe, usa 'inseguro'".
+      MODO: "${MODO:-inseguro}"
+      # Secreto con el que se FIRMAN los pases (JWT). En un laboratorio local
+      # va aqui; en produccion se lee de un gestor de secretos (S10) y JAMAS
+      # se sube al repositorio.
+      JWT_SECRETO: "laboratorio-s16-secreto-hmac-de-32-bytes-o-mas"
+    ports:
+      # "127.0.0.1:8086:8080" = el puerto 8080 del contenedor se ve en el
+      # 8086 de TU maquina y SOLO en tu maquina. Si pusieras "8086:8080" a
+      # secas, quedaria abierto a toda la red del aula. NO.
+      # (Usamos 8086 y no 8080 para no chocar con el laboratorio de CWE-89.)
+      - "127.0.0.1:8086:8080"

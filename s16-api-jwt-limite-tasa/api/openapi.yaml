@@ -1,0 +1,53 @@
+# ============================================================================
+#  openapi.yaml  ·  Contrato de la API de calificaciones (S16)
+#  Seguridad en Desarrollo de Software (DSING007) — Universidad Nueva Galicia
+# ============================================================================
+openapi: 3.1.0
+info:
+  title: API de Calificaciones (laboratorio S16 · CWE-307 y CWE-287)
+  version: 1.0.0
+  description: >
+    API de prueba. En MODO=inseguro /login no limita intentos (CWE-307) y el
+    verificador de tokens acepta alg none y tokens expirados (CWE-287). En
+    MODO=seguro limita la tasa y verifica con golang-jwt. Uso academico,
+    confinado a 127.0.0.1.
+servers:
+  - url: http://127.0.0.1:8086
+    description: Entorno local aislado
+paths:
+  /login:
+    post:
+      summary: Intercambia usuario y contrasena por un token JWT (HS256, 15 min)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [usuario, contrasena]
+              properties:
+                usuario: { type: string, example: ana }
+                contrasena: { type: string, example: "Ana#Segura-2026!" }
+      responses:
+        "200": { description: Token emitido }
+        "401": { description: Credenciales invalidas (mismo mensaje exista o no el usuario) }
+        "429": { description: Demasiados intentos (solo MODO=seguro); ver cabecera Retry-After }
+  /calificaciones:
+    get:
+      summary: Calificaciones; alumno ve las suyas, docente ve todas
+      security:
+        - bearerAuth: []
+      responses:
+        "200": { description: Lista de calificaciones }
+        "401": { description: Falta el token o es invalido }
+  /salud:
+    get:
+      summary: Sonda de salud; informa el modo activo
+      responses:
+        "200": { description: Estado del servicio }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
