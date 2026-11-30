@@ -11,6 +11,7 @@ tiene su propia carpeta y su propio manual (`README.md`) con los pasos exactos.
 | --- | --- | --- | --- |
 | S4 | lunes 28 de septiembre de 2026 | 2.1 Validación y sanitización de entradas | [`s04-validacion-entradas/`](s04-validacion-entradas/README.md) |
 | S16 | lunes 23 de noviembre de 2026 | 4.2 Seguridad de API: tokens y limitación de tasa (CWE-307, CWE-287) | [`s16-api-jwt-limite-tasa/`](s16-api-jwt-limite-tasa/README.md) |
+| S17 | 24–25 de noviembre de 2026 | 4.3 TLS, certificados y HSTS (CWE-319, CWE-295) | [`s17-tls-certificados-hsts/`](s17-tls-certificados-hsts/README.md) |
 
 Plan de estudio CWE de S16 a S22: [`PLAN-CWE.md`](PLAN-CWE.md).
 

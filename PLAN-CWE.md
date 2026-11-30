@@ -53,6 +53,7 @@ Estos son los CWE que presentaron los alumnos en la rueda de la S3 y los que pid
 | CWE-89 SQL Injection | ✅ Revisado (2º Parcial, examen del 11 de noviembre acotado a CWE-89) | `guiones_de_clase/LAB_docker_api_alumnos/`, `segundo parcial/LAB_api_alumnos/` |
 | CWE-862, CWE-639 | Visto en S12–S13 (RBAC e IDOR); no se repite | KB 3.3 y 3.3b |
 | CWE-307, CWE-287 | ✅ Laboratorio listo y verificado (10/10 pruebas, Docker) para S16 | [`s16-api-jwt-limite-tasa/`](s16-api-jwt-limite-tasa/README.md) |
+| CWE-319, CWE-295 | ✅ Laboratorio listo y verificado (8/8 pruebas, Docker, 5 demos) para S17 | [`s17-tls-certificados-hsts/`](s17-tls-certificados-hsts/README.md) |
 | Resto | Pendiente según el calendario de §3 | — |
 
 ---

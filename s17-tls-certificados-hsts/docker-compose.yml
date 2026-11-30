@@ -1,0 +1,45 @@
+# ============================================================================
+#  docker-compose.yml  ·  El "director de orquesta" del laboratorio S17
+#  Seguridad en Desarrollo de Software (DSING007) — Universidad Nueva Galicia
+# ----------------------------------------------------------------------------
+#  En YAML, # es COMENTARIO y la SANGRIA (espacios, nunca tabuladores) define
+#  la jerarquia.
+#
+#  Tres servicios, todos con la MISMA imagen y distinto "papel":
+#    api            la API (HTTP :8080 y HTTPS :8443)
+#    intermediario  el atacante en medio (:9080, :9444, :9443)
+#    cliente        la victima que hace login (se ejecuta bajo demanda con
+#                   'docker compose run'; por eso esta en el perfil
+#                   "herramientas" y no arranca solo)
+#  Los tres viven en una red PRIVADA de Docker: se ven entre si por nombre
+#  ("api", "intermediario"). Desde fuera solo se publica la API, y SOLO en
+#  127.0.0.1. El intermediario NO se publica: no es alcanzable ni desde tu
+#  propia maquina.
+# ============================================================================
+services:
+  # ---- La API -----------------------------------------------------------------
+  api:
+    build: ./lab                       # construye con lab/Dockerfile
+    image: lab-s17                     # nombre de la imagen (la reutilizan los otros)
+    command: ["api"]                   # papel: api
+    environment:
+      MODO: "${MODO:-inseguro}"        # personalidad: inseguro por defecto
+    ports:
+      - "127.0.0.1:8088:8080"          # HTTP de la API, solo en tu maquina
+      - "127.0.0.1:8443:8443"          # HTTPS de la API, solo en tu maquina
+
+  # ---- El atacante en medio ---------------------------------------------------
+  intermediario:
+    image: lab-s17
+    command: ["intermediario"]         # papel: intermediario
+    depends_on: [api]                  # arranca despues de la API
+    # SIN 'ports': solo existe dentro de la red privada del laboratorio.
+
+  # ---- La victima (bajo demanda) ----------------------------------------------
+  cliente:
+    image: lab-s17
+    entrypoint: ["/app/lab", "cliente"] # papel: cliente; las opciones van despues
+    environment:
+      MODO: "${MODO:-inseguro}"        # el cliente toma el mismo modo por defecto
+    profiles: ["herramientas"]         # no arranca con 'up'; se usa con 'run'
+    depends_on: [api, intermediario]
