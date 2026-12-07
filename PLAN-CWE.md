@@ -54,6 +54,9 @@ Estos son los CWE que presentaron los alumnos en la rueda de la S3 y los que pid
 | CWE-862, CWE-639 | Visto en S12–S13 (RBAC e IDOR); no se repite | KB 3.3 y 3.3b |
 | CWE-307, CWE-287 | ✅ Laboratorio listo y verificado (10/10 pruebas, Docker) para S16 | [`s16-api-jwt-limite-tasa/`](s16-api-jwt-limite-tasa/README.md) |
 | CWE-319, CWE-295 | ✅ Laboratorio listo y verificado (8/8 pruebas, Docker, 5 demos) para S17 | [`s17-tls-certificados-hsts/`](s17-tls-certificados-hsts/README.md) |
+| CWE-1395, CWE-16, CWE-209 | ✅ Laboratorio listo y verificado (14/14 pruebas, Docker, 8 demos con Nmap, ZAP, govulncheck y osv-scanner) para S18 | [`s18-escaneo-zap-nmap-dependencias/`](s18-escaneo-zap-nmap-dependencias/README.md) |
+| CWE-918 SSRF | ✅ Laboratorio listo y verificado (16/16 pruebas, Docker, 10 demos + plantillas de carta y alcance) para S19 | [`s19-pentest-alcance-ssrf/`](s19-pentest-alcance-ssrf/README.md) |
+| CWE-502, CWE-117, CWE-778 | ✅ Laboratorio listo y verificado (13/13 pruebas, Docker, 5 demos) para S20 | [`s20-stride-matriz-riesgo/`](s20-stride-matriz-riesgo/README.md) |
 | Resto | Pendiente según el calendario de §3 | — |
 
 ---
