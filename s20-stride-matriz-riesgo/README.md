@@ -1605,7 +1605,7 @@ Cada fila del reporte de la tarea lleva además un **responsable** y una **fecha
 
 # Parte 4 · Tarea (evidencia: "Reporte de riesgos identificados y plan de mitigación correspondiente")
 
-Entregar, en pareja o individual, el archivo **`docs/seguridad/reporte-stride-riesgos.md`** en el repositorio del proyecto integrador, construido con **`PLANTILLA_REPORTE_RIESGOS.md`** (viene en esta carpeta). Fecha límite propuesta: **domingo 13 de diciembre de 2026, 23:59** (ver erratas: la base de conocimientos pide "el domingo previo a la S21", que es anterior a esta clase).
+Entregar, en pareja o individual, el archivo **`docs/seguridad/reporte-stride-riesgos.md`** en el repositorio del proyecto integrador, construido con **`PLANTILLA_REPORTE_RIESGOS.md`** (viene en esta carpeta). Fecha límite: **domingo 13 de diciembre de 2026, 23:59** (confirmada por el docente el 7 de diciembre de 2026; ver erratas: la base de conocimientos pide "el domingo previo a la S21", que es anterior a esta clase).
 
 El reporte debe contener:
 
@@ -1696,7 +1696,7 @@ docker compose down --rmi local                           # limpieza total (cont
 Detectadas al preparar esta sesión en `06-unidad5/5.2-modelado-de-amenazas-stride-y-riesgos.md`. **No se modificó la base.**
 
 1. **Matriz 5x5 (sección 6.5) contra sus propias zonas.** El texto declara las zonas "1 a 3 Muy Bajo" y "4 a 5 Bajo", pero la rejilla etiqueta `3` como "Bajo" (celdas P=1·I=3 y P=3·I=1) y `5` como "Medio" (celda P=1·I=5). Hay que corregir las etiquetas o las zonas. Este guion usa las **zonas declaradas** y las computa con `matriz_riesgo.py`.
-2. **Fecha de entrega de la tarea (sección 11).** Pide entregar "el domingo previo a la Sesión 21". La S21 es el miércoles 9 de diciembre; el domingo previo es el **6 de diciembre**, un día **antes** de la S20 (esta clase). Es imposible. Este guion propone el domingo 13 de diciembre; el docente confirma.
+2. **Fecha de entrega de la tarea (sección 11).** Pide entregar "el domingo previo a la Sesión 21". La S21 es el miércoles 9 de diciembre; el domingo previo es el **6 de diciembre**, un día **antes** de la S20 (esta clase). Es imposible. El docente fijó la entrega el **domingo 13 de diciembre de 2026** (confirmado el 7 de diciembre de 2026); es la fecha que rige en la sección 11 de este guion.
 3. **CVSS v4.0 en la rúbrica y el ejemplo `~9.3` (sección 6.6).** La rúbrica exige CVSS 4.0, pero su cálculo requiere las tablas oficiales de MacroVectors de FIRST, que no se pudieron obtener ni instalar en el entorno de preparación. Esta sesión usa **CVSS v3.1** (fórmulas cerradas) con un script verificado contra cinco vectores publicados, y **no verifica** el puntaje "~9.3" del vector de ejemplo de la base. Quien use 4.0 en el reporte debe citar la calculadora oficial de FIRST.
 4. **Versión de Go.** La ficha de la sesión dice "Go 1.26.8"; el entorno verificado del curso y de este laboratorio es **Go 1.26.5**.
 5. **Nombre de A08:2025.** Ya anotado en `PLAN-CWE.md`: el nombre oficial es "Software **and** Data Integrity Failures" y la base lo escribe "Software **or** Data…" (también en el propio documento 5.2).
