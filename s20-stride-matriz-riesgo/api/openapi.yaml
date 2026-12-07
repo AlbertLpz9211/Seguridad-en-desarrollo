@@ -1,0 +1,48 @@
+openapi: 3.0.3
+info:
+  title: API S20 - STRIDE y matriz de riesgo (laboratorio)
+  version: "1.0"
+  description: >
+    Laboratorio didactico. Solo 127.0.0.1. MODO=inseguro | seguro.
+    CWE-502 (T), CWE-117 y CWE-778 (R).
+servers:
+  - url: http://127.0.0.1:8091
+paths:
+  /salud:
+    get:
+      summary: Prueba de vida
+      responses:
+        "200": { description: '{"estado":"ok","modo":"inseguro|seguro"}' }
+  /login:
+    post:
+      summary: Entrega la cookie "sesion"
+      description: >
+        inseguro: cookie = base64(gob) sin firma. seguro: payload.firma (HMAC-SHA256),
+        tope de 4096 bytes en el cuerpo. Todo login fallido se registra.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [usuario, contrasena]
+              properties:
+                usuario: { type: string }
+                contrasena: { type: string }
+      responses:
+        "200": { description: Sesion creada (Set-Cookie) }
+        "400": { description: Cuerpo invalido o demasiado grande }
+        "401": { description: Credenciales invalidas }
+  /perfil:
+    get:
+      summary: Quien soy segun la cookie
+      responses:
+        "200": { description: usuario, rol, extra }
+        "401": { description: Sin sesion valida }
+  /admin/calificaciones:
+    get:
+      summary: Solo rol admin
+      responses:
+        "200": { description: Calificaciones }
+        "401": { description: Sin sesion valida (en seguro se registra el motivo) }
+        "403": { description: No es admin (en seguro se registra acceso_denegado) }

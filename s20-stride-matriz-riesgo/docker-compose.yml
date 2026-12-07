@@ -1,0 +1,25 @@
+# ============================================================================
+#  docker-compose.yml  ·  El "director de orquesta" del laboratorio S20
+#  Seguridad en Desarrollo de Software (DSING007) — Universidad Nueva Galicia
+# ----------------------------------------------------------------------------
+#  En YAML, # es COMENTARIO y la SANGRIA (espacios, nunca tabuladores) define
+#  la jerarquia. Todo vive en una red PRIVADA de Docker; la API se publica
+#  SOLO en 127.0.0.1:8091 (nunca 0.0.0.0).
+# ============================================================================
+services:
+  # ---- La API -----------------------------------------------------------------
+  api:
+    build: ./api                       # construye con api/Dockerfile (corre go test)
+    image: lab-s20                     # nombre de la imagen
+    environment:
+      MODO: "${MODO:-inseguro}"        # personalidad: inseguro por defecto
+      CLAVE_SESION: "llave-del-laboratorio-s20-no-usar-fuera"  # llave HMAC DE PRUEBA
+    ports:
+      - "127.0.0.1:8091:8080"          # solo tu maquina; el 8080 interno es del contenedor
+
+  # ---- Herramientas bajo demanda (forjar cookie, correr pruebas) ----------------
+  herramienta:
+    image: lab-s20
+    entrypoint: ["/app/lab"]           # el comando se pasa despues: forjar | ...
+    profiles: ["herramientas"]         # no arranca con 'up'; se usa con 'run'
+    network_mode: "none"               # sin red: solo calcula, no habla con nadie
