@@ -1,0 +1,5 @@
+.DS_Store
+# Reportes generados por las herramientas y tarballs de imagenes: no se versionan
+reportes/*
+!reportes/.gitkeep
+imagenes/

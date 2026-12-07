@@ -1,0 +1,96 @@
+# ============================================================================
+#  docker-compose.yml  ·  El "director de orquesta" del laboratorio S18
+#  Seguridad en Desarrollo de Software (DSING007) — Universidad Nueva Galicia
+# ----------------------------------------------------------------------------
+#  En YAML, # es COMENTARIO y la SANGRIA (espacios, nunca tabuladores) define
+#  la jerarquia.
+#
+#  Cinco servicios:
+#    api-inseguro  el OBJETIVO en su version de fabrica   (perfil "inseguro")
+#    api-seguro    el mismo objetivo, endurecido           (perfil "seguro")
+#                  Solo uno corre a la vez. Ambos se ven como "api" en la red.
+#                  Cada uno lleva SU PROPIA version de la dependencia, por eso
+#                  son dos imagenes: cambiar de modo NO obliga a reconstruir.
+#    nmap   escaner de puertos y servicios           (bajo demanda)
+#    zap    escaner web OWASP ZAP (imagen oficial)   (bajo demanda)
+#    sca    govulncheck y osv-scanner                (bajo demanda)
+#  Las tres herramientas estan en el perfil "herramientas": no arrancan con
+#  'up'; se lanzan con 'docker compose run' (lo hace demo.sh).
+#
+#  DOS REDES (esto es el confinamiento del laboratorio):
+#    publica  la red normal de Docker; solo existe para que la API pueda
+#             publicar su puerto en 127.0.0.1.
+#    escaneo  red PRIVADA e "internal": sin salida a Internet. Aqui viven las
+#             herramientas. Solo ven a la API (por el nombre "api") y a nadie
+#             mas: el escaneo no puede salirse del laboratorio.
+# ============================================================================
+# Nombre FIJO del proyecto: asi las imagenes se llaman igual en todas las
+# maquinas (lab-s18-api-inseguro, lab-s18-nmap...) y 'docker save' las encuentra.
+name: lab-s18
+
+networks:
+  publica: {}
+  escaneo:
+    internal: true # sin ruta hacia Internet ni hacia tu red local
+
+services:
+  # ---- El objetivo, version INSEGURA ---------------------------------------
+  api-inseguro:
+    build:
+      context: ./api                  # construye con api/Dockerfile
+      args:
+        DEPS: inseguro                # go.mod de api/: yaml.v2 v2.2.2 (vulnerable)
+    environment:
+      MODO: inseguro
+    profiles: ["inseguro"]
+    ports:
+      # SOLO en 127.0.0.1 (tu maquina), puerto 8089. Con "8089:8080" a secas
+      # quedaria abierto a toda la red del aula. NO. El puerto 9090 (panel de
+      # depuracion) NO se publica: solo existe dentro de la red privada.
+      - "127.0.0.1:8089:8080"
+    networks:
+      publica: {}
+      escaneo:
+        aliases: [api]                # las herramientas lo llaman "api"
+
+  # ---- El objetivo, version SEGURA ------------------------------------------
+  api-seguro:
+    build:
+      context: ./api
+      args:
+        DEPS: seguro                  # api/deps-seguro: yaml.v2 v2.4.0 (corregida)
+    environment:
+      MODO: seguro
+    profiles: ["seguro"]
+    ports:
+      - "127.0.0.1:8089:8080"         # el mismo puerto: nunca corren los dos a la vez
+    networks:
+      publica: {}
+      escaneo:
+        aliases: [api]
+
+  # ---- Nmap (bajo demanda) ---------------------------------------------------
+  nmap:
+    build:
+      context: .
+      dockerfile: herramientas/nmap/Dockerfile
+    profiles: ["herramientas"]
+    networks: [escaneo]               # solo ve a la API
+
+  # ---- OWASP ZAP (bajo demanda) ----------------------------------------------
+  zap:
+    image: ghcr.io/zaproxy/zaproxy:stable   # imagen oficial del proyecto ZAP
+    profiles: ["herramientas"]
+    volumes:
+      - ./reportes:/zap/wrk:rw        # aqui deja ZAP sus reportes
+      - ./api/openapi.yaml:/zap/openapi.yaml:ro
+      - ./zap/plan.yaml:/zap/plan.yaml:ro
+    networks: [escaneo]
+
+  # ---- Analisis de dependencias (bajo demanda) --------------------------------
+  sca:
+    build:
+      context: .
+      dockerfile: herramientas/sca/Dockerfile
+    profiles: ["herramientas"]
+    networks: [escaneo]               # no necesita red, pero asi se comprueba que no la usa

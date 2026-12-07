@@ -1,0 +1,51 @@
+# Plan de ZAP (Automation Framework) para el laboratorio S18.
+# Solo ataca http://api:8080, dentro de la red privada de Docker.
+env:
+  contexts:
+    - name: s18
+      urls:
+        - http://api:8080
+      includePaths:
+        - http://api:8080.*
+  parameters:
+    failOnError: true
+    failOnWarning: false
+    progressToStdout: true
+jobs:
+  # 1) Importa el contrato OpenAPI: ZAP aprende las rutas.
+  - type: openapi
+    parameters:
+      apiFile: /zap/openapi.yaml
+      targetUrl: http://api:8080
+      context: s18
+  # 2) Peticiones a mano: la pagina HTML de inicio y ids mal escritos (como los haria
+  #    un usuario torpe o un atacante), que provocan el error verboso (CWE-209).
+  #    Se repiten 3 veces porque el analisis pasivo de ZAP es concurrente y, con
+  #    una sola peticion, a veces se le pierde una alerta (lo medimos: ~1 de cada 8).
+  - type: requestor
+    requests:
+      - { url: "http://api:8080/", method: GET, name: pagina-de-inicio-1 }
+      - { url: "http://api:8080/", method: GET, name: pagina-de-inicio-2 }
+      - { url: "http://api:8080/", method: GET, name: pagina-de-inicio-3 }
+      - { url: "http://api:8080/alumnos/abc", method: GET, name: id-mal-escrito-1 }
+      - { url: "http://api:8080/alumnos/uno", method: GET, name: id-mal-escrito-2 }
+      - { url: "http://api:8080/alumnos/dos", method: GET, name: id-mal-escrito-3 }
+  # 3) Espera a que ZAP termine de analizar (pasivamente) todas las respuestas:
+  #    una pausa fija de 5 s y luego la espera del analisis pasivo.
+  - type: delay
+    parameters:
+      time: "00:05"
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 2
+  # 4) Reportes en /zap/wrk (carpeta reportes/ del laboratorio).
+  - type: report
+    parameters:
+      template: traditional-html
+      reportDir: /zap/wrk
+      reportFile: zap_reporte
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: /zap/wrk
+      reportFile: zap_reporte

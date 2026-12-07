@@ -1,0 +1,76 @@
+openapi: 3.0.3
+info:
+  title: API de alumnos (laboratorio S18)
+  version: "1.0"
+  description: >
+    API didactica para practicar escaneo de vulnerabilidades. Solo se escanea
+    dentro del laboratorio (127.0.0.1 y la red privada de Docker).
+servers:
+  - url: http://api:8080
+paths:
+  /:
+    get:
+      summary: Pagina de bienvenida (HTML)
+      responses:
+        "200":
+          description: Pagina HTML
+          content:
+            text/html:
+              schema: { type: string }
+  /salud:
+    get:
+      summary: Sonda de salud
+      responses:
+        "200":
+          description: El servicio esta vivo
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  estado: { type: string, example: ok }
+                  modo: { type: string, example: inseguro }
+  /alumnos/{id}:
+    get:
+      summary: Consulta un alumno por numero de lista
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, example: 1 }
+      responses:
+        "200":
+          description: El alumno
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: integer, example: 1 }
+                  nombre: { type: string, example: Ana Torres }
+                  promedio: { type: number, example: 9.4 }
+        "400":
+          description: Identificador invalido
+        "404":
+          description: No existe el alumno
+  /importar:
+    post:
+      summary: Importa calificaciones desde un documento YAML (maximo 64 KiB)
+      requestBody:
+        required: true
+        content:
+          application/x-yaml:
+            schema: { type: string, example: "ana: 9.4" }
+      responses:
+        "200":
+          description: Numero de claves importadas
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  claves: { type: integer, example: 1 }
+        "400":
+          description: YAML invalido
+        "413":
+          description: Cuerpo demasiado grande
