@@ -1,0 +1,25 @@
+services:
+  base:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: biblioteca
+      POSTGRES_USER: biblioteca
+      POSTGRES_PASSWORD: biblioteca
+    volumes:
+      - ./inicializar.sql:/docker-entrypoint-initdb.d/inicializar.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U biblioteca -d biblioteca"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: ./api
+    image: enigma-a
+    environment:
+      DSN: "postgres://biblioteca:biblioteca@base:5432/biblioteca?sslmode=disable"
+    ports:
+      - "127.0.0.1:8092:8080"
+    depends_on:
+      base:
+        condition: service_healthy

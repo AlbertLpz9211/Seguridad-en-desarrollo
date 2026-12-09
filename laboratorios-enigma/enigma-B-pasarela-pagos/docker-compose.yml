@@ -1,0 +1,8 @@
+services:
+  api:
+    build: ./api
+    image: enigma-b
+    environment:
+      CLAVE_COMERCIO: "clave-de-laboratorio-no-usar-fuera"
+    ports:
+      - "127.0.0.1:8093:8080"

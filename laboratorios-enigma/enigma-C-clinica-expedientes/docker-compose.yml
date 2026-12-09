@@ -1,0 +1,8 @@
+services:
+  api:
+    build: ./api
+    image: enigma-c
+    environment:
+      CLAVE_SESION: "clave-de-laboratorio-c-no-usar-fuera"
+    ports:
+      - "127.0.0.1:8094:8080"
