@@ -1,0 +1,20 @@
+# ============================================================================
+#  docker-compose.yml  ·  Director de orquesta del laboratorio S22
+#  Seguridad en Desarrollo de Software (DSING007) — Universidad Nueva Galicia
+# ----------------------------------------------------------------------------
+#  La API se publica SOLO en 127.0.0.1:8096.
+#
+#  OJO con 'restart': esta puesto a proposito. Cuando el panico de CWE-248
+#  mata el proceso, Docker lo vuelve a levantar. Eso es justo lo que se quiere
+#  observar en el simulacro: el servicio "se recupera" solo, pero el estado en
+#  memoria (sesiones y tickets) se perdio y el rastro del incidente tambien.
+# ============================================================================
+services:
+  api:
+    build: ./api
+    image: lab-s22
+    environment:
+      MODO: "${MODO:-inseguro}"
+    ports:
+      - "127.0.0.1:8096:8080"
+    restart: unless-stopped

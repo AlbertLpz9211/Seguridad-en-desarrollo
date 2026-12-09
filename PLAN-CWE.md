@@ -2,7 +2,7 @@
 
 **Asignatura:** Seguridad en Desarrollo de Software (DSING007), Universidad Nueva Galicia.
 **Ciclo:** Cuarto cuatrimestre, septiembre – diciembre de 2026. **Docente:** Alberto López García.
-**Fecha de corte:** 23 de noviembre de 2026.
+**Fecha de corte:** 9 de diciembre de 2026 (S16–S22 completas).
 
 El objetivo es analizar, uno por uno, los CWE más relevantes que encajan con el plan de clase, desde hoy hasta el cierre del cuatrimestre. Cada sesión es un **guion de clase y laboratorio** con el mismo formato del laboratorio de CWE-89 (Notion, «API de alumnos vulnerable en Docker»): una API en Go en Docker que cambia entre `MODO=inseguro` y `MODO=seguro`, con cada archivo comentado línea por línea y salidas reales verificadas.
 
@@ -57,7 +57,10 @@ Estos son los CWE que presentaron los alumnos en la rueda de la S3 y los que pid
 | CWE-1395, CWE-16, CWE-209 | ✅ Laboratorio listo y verificado (14/14 pruebas, Docker, 8 demos con Nmap, ZAP, govulncheck y osv-scanner) para S18 | [`s18-escaneo-zap-nmap-dependencias/`](s18-escaneo-zap-nmap-dependencias/README.md) |
 | CWE-918 SSRF | ✅ Laboratorio listo y verificado (16/16 pruebas, Docker, 10 demos + plantillas de carta y alcance) para S19 | [`s19-pentest-alcance-ssrf/`](s19-pentest-alcance-ssrf/README.md) |
 | CWE-502, CWE-117, CWE-778 | ✅ Laboratorio listo y verificado (13/13 pruebas, Docker, 5 demos) para S20 | [`s20-stride-matriz-riesgo/`](s20-stride-matriz-riesgo/README.md) |
-| Resto | Pendiente según el calendario de §3 | — |
+| CWE-327, CWE-330, CWE-78 | ✅ Laboratorio listo y verificado (15/15 pruebas, Docker, tubería de CI de 6 etapas, gosec/staticcheck/govulncheck/ZAP) para S21 | [`s21-sast-dast-devsecops/`](s21-sast-dast-devsecops/README.md) |
+| CWE-532, CWE-754, CWE-248, CWE-79, CWE-352 | ✅ Laboratorio listo y verificado (10/10 pruebas, Docker, 7 demos + simulacro de incidente de 6 fases) para S22 | [`s22-contingencia-repaso/`](s22-contingencia-repaso/README.md) |
+| **Calendario S16–S22** | **✅ COMPLETO** | — |
+| CWE-506, CWE-657, CWE-384, CWE-755 | Fuera del calendario a propósito (tarea opcional o profundización) | — |
 
 ---
 
@@ -72,8 +75,8 @@ Horario: lunes de 13:00 a 15:00 (2 h) y miércoles de 10:00 a 11:00 (1 h), grupo
 | **S18** (2 h) | lun 30 nov | 5.1 Escaneo con ZAP, Nmap y dependencias | **CWE-1395** dependencia vulnerable (`govulncheck`) · **CWE-16** cabeceras faltantes (ZAP) · **CWE-209** | Las herramientas de la sesión encuentran justo estos tres |
 | **S19** (1 h) | mié 2 dic | 5.1 Pentest: metodología y alcance | **CWE-918** SSRF (`169.254.169.254`, loopback) | Es el hallazgo típico de un pentest y conecta con el alcance autorizado |
 | **S20** (2 h) | lun 7 dic | 5.2 STRIDE y matriz de riesgo | **CWE-502** (Tampering) · **CWE-117** y **CWE-778** (Repudiation) | Cada CWE se ubica en una letra de STRIDE y se pondera en la matriz |
-| **S21** (1 h) | mié 9 dic | 5.3 SAST/DAST y DevSecOps | **CWE-327** MD5/SHA-1 · **CWE-330** `math/rand` · **CWE-78** `sh -c` | `gosec` los detecta en CI: el código inseguro rompe la tubería |
-| **S22** (2 h) | lun 14 dic | Contingencia y repaso de U4–U5 | **CWE-532** datos sensibles en logs · **CWE-248/754** pánico que tumba el servicio · repaso de **CWE-79/352** | Son incidentes que activan el plan de contingencia; el repaso cubre 4.1, que entra al 3er Parcial |
+| **S21** ✅ (1 h) | mié 9 dic | 5.3 SAST/DAST y DevSecOps | **CWE-327** MD5/SHA-1 · **CWE-330** `math/rand` · **CWE-78** `sh -c` | `gosec` los detecta en CI: el código inseguro rompe la tubería |
+| **S22** ✅ (2 h) | lun 14 dic | Contingencia y repaso de U4–U5 | **CWE-532** datos sensibles en logs · **CWE-248/754** pánico que tumba el servicio · repaso de **CWE-79/352** | Son incidentes que activan el plan de contingencia; el repaso cubre 4.1, que entra al 3er Parcial |
 
 **Fuera del calendario** (tarea opcional o de profundización): CWE-657, CWE-506, CWE-384, CWE-755.
 
@@ -99,8 +102,32 @@ Secciones del `README.md`: recuadro legal, sello de verificación, **ficha de ca
 
 Verificación: Go 1.26, `gofmt` y `go vet` limpios, `go test` en verde, y las salidas tomadas del contenedor real. Al terminar se limpia con `docker compose down --rmi local`.
 
+**Puertos asignados** (ninguno choca; el 8080 lo ocupa revista, el 8087 quedó libre por un salto al numerar la S17):
+
+| Laboratorio | Puerto |
+|---|---|
+| S16 | `127.0.0.1:8086` |
+| S17 | `127.0.0.1:8088` |
+| S18 | `127.0.0.1:8089` |
+| S19 | `127.0.0.1:8090` |
+| S20 | `127.0.0.1:8091` |
+| Enigma A / B / C | `127.0.0.1:8092` / `8093` / `8094` |
+| S21 | `127.0.0.1:8095` |
+| S22 | `127.0.0.1:8096` |
+
 ## 5. Decisiones (resueltas el 23 de noviembre de 2026)
 
 1. La S16 no se había impartido y dura 2 h: se prepara con CWE-307 y CWE-287.
 2. CWE-295 y CWE-319 **sí** entran (S17, TLS).
 3. Por sesión: guion de clase y laboratorio, con el formato del laboratorio de CWE-89 en Notion, en este repositorio.
+
+## 6. Decisiones y hallazgos (9 de diciembre de 2026)
+
+1. **El calendario S16–S22 está completo.** Verificado archivo por archivo contra este plan: cada sesión tiene carpeta, guion, laboratorio en Docker, pruebas en verde y salidas reales.
+2. **La S21 se organizó en dos paquetes**, `api/inseguro/` y `api/seguro/`, en lugar de un `if` sobre `MODO` dentro de un solo archivo. Era obligatorio para la pedagogía de la sesión: con todo en un archivo, `gosec` falla en los dos modos y la demostración "tubería verde contra tubería roja" es imposible. El servidor elige el motor por una interfaz que ninguno de los dos paquetes declara (interfaces implícitas de Go).
+3. **`gosec` no reporta los CWE del curso.** Dice `CWE-338` para `G404` (en vez de CWE-330) y `CWE-328` para `G401` (en vez de CWE-327, que sí aparece en `G501`/`G505`). No es un error: son CWE hijos o hermanos. Está documentado como errata en la ficha de la S21 y se convirtió en reactivo de parcial.
+4. **`gosec` no escribe el archivo de salida cuando no encuentra nada.** Tras correr la tubería en modo seguro, `informes/` solo contiene `gosec-inseguro.json`. Importa para no malinterpretar la evidencia de CI.
+5. **ZAP no encuentra ninguna de las tres debilidades de la S21** (`FAIL-NEW: 0`, `WARN-NEW: 3`, `PASS: 65`): solo cabeceras ausentes, que son CWE-16 de la S18. Verificado. Es el mejor argumento del curso sobre los puntos ciegos del DAST.
+6. **El pánico de la S22 va dentro de una goroutine a propósito.** `net/http` recupera los pánicos del manejador, así que un pánico ahí no tumbaría el servicio y la sesión perdería su demostración. En una goroutine lanzada por el manejador, el *runtime* termina el proceso: verificado, el campo `arranque` de `/salud` cambia y el contenedor se reinicia.
+7. **CWE-532 aparece dos veces en el material**, en la S22 (sesión del calendario) y en el laboratorio enigma B. No es un conflicto: el enigma sirve de repaso o de trabajo previo. Si se reparten los enigmas antes del 14 de diciembre, el B queda resuelto antes de su sesión.
+8. **`staticcheck` marcó un SA4000 legítimo** en las pruebas de la S21 (`motor.TokenRecuperacion(42) == motor.TokenRecuperacion(42)`). Se corrigió guardando cada llamada en su variable, y el episodio quedó en el guion como ejemplo real de triaje de hallazgos.

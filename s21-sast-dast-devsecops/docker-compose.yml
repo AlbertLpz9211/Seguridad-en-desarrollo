@@ -1,0 +1,36 @@
+# ============================================================================
+#  docker-compose.yml  ·  Director de orquesta del laboratorio S21
+#  Seguridad en Desarrollo de Software (DSING007) — Universidad Nueva Galicia
+# ----------------------------------------------------------------------------
+#  La API se publica SOLO en 127.0.0.1:8095. Las herramientas no se levantan
+#  con 'up': viven en perfiles y se invocan con 'docker compose run'.
+# ============================================================================
+services:
+  # ---- La API con dos personalidades -----------------------------------------
+  api:
+    build: ./api
+    image: lab-s21
+    environment:
+      MODO: "${MODO:-inseguro}"
+    ports:
+      - "127.0.0.1:8095:8080"
+
+  # ---- SAST: gosec, staticcheck y govulncheck --------------------------------
+  sast:
+    build: ./herramientas
+    image: lab-s21-herramientas
+    profiles: ["herramientas"]
+    volumes:
+      - ./api:/codigo:ro          # el código entra en SOLO LECTURA
+      - ./informes:/informes      # aquí salen los informes
+    working_dir: /codigo
+
+  # ---- DAST: ZAP en modo línea base ---------------------------------------
+  dast:
+    image: ghcr.io/zaproxy/zaproxy:stable
+    profiles: ["herramientas"]
+    volumes:
+      - ./informes:/zap/wrk
+    network_mode: "service:api"   # ve la API como 127.0.0.1:8080
+    depends_on:
+      - api
